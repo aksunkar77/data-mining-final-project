@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local dataset files
+data/*.csv
+data/*.zip
+
+# Local model artifacts
+models/*.joblib
+models/*.pkl
+models/*.pickle
+
+# Operating-system files
+.DS_Store
+Thumbs.db

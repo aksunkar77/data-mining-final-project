@@ -1,48 +1,47 @@
 # Part 2 — Shared Modeling Protocol
 
-This file defines the common experimental setup for all three team members. It is intended to prevent inconsistent preprocessing, different data splits, and test-set leakage.
+This document defines the common experimental setup for all three team members. Following the same protocol keeps the comparisons fair and prevents data leakage.
 
-## 1. Dataset
+## Dataset and target
 
-- Project: **Hotel Booking Cancellation Prediction**
-- Dataset: [Hotel Booking Demand — Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
-- Required modeling input: \`data/hotel_bookings_feature_engineered.csv\`
-- Target: \`is_canceled\` (\`1\` = canceled, \`0\` = not canceled)
+- **Project:** Hotel Booking Cancellation Prediction
+- **Dataset:** [Hotel Booking Demand — Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)
+- **Modeling input:** `data/hotel_bookings_feature_engineered.csv`
+- **Target:** `is_canceled` (`1` = canceled, `0` = not canceled)
 
-Run \`notebooks/Part1.ipynb\` from top to bottom before starting Part 2. All three members must use the same feature-engineered CSV with identical rows and row order. Do not run Part 2 on the raw CSV.
+Run `notebooks/Part1.ipynb` from top to bottom before starting Part 2. All members must use the same feature-engineered CSV, with identical row order.
 
-## 2. Common split
+## Shared train, validation, and test partitions
+
+The project uses a stratified split with random state `42`:
 
 - Training: 70%
 - Validation: 15%
 - Test: 15%
-- Stratification: \`is_canceled\`
-- Random state: \`42\`
 
-Serekbol's notebook creates these files on the first successful run:
+The first successful run of [Serekbol's Part 2 A notebook](part2/Serekbol_Part2_A.ipynb) creates:
 
-- \`results/split_indices.csv\`
-- \`results/split_manifest.json\`
+- `results/split_indices.csv`
+- `results/split_manifest.json`
 
-Commit both files together. Ayaulym and Tomiris must download these exact files and use the same helper in \`src/modeling_utils.py\`. The helper verifies the dataset fingerprint and row order. It stops if the dataset differs; do not delete the split files just to bypass that check.
+Commit both files together. Ayaulym and Tomiris must use these exact files. The shared helper checks the feature-engineered dataset fingerprint and row order. If the current data do not match the saved split, the helper stops rather than creating a different split silently.
 
-## 3. Common feature and leakage rules
+## Predictor and preprocessing rules
 
-Use \`prepare_features_and_target()\` from \`src/modeling_utils.py\` so that every member gets the same target and predictor columns.
+Use `prepare_features_and_target()` from `src/modeling_utils.py` to define the predictors and target consistently.
 
-Always exclude:
+Exclude:
+- `is_canceled`, because it is the target;
+- `reservation_status` and `reservation_status_date`, because they reveal the final reservation outcome;
+- `agent`, `company`, `booking_id`, and `id`, because they are identifier-like fields.
 
-- \`is_canceled\` from predictors (it is the target).
-- \`reservation_status\` and \`reservation_status_date\` (target leakage).
-- \`agent\`, \`company\`, \`booking_id\`, and \`id\` (identifier-like fields).
+Use median imputation for numeric features and most-frequent imputation followed by `OneHotEncoder(handle_unknown="ignore")` for categorical features. Standardization is used for Logistic Regression, KNN, and SVM. Tree-based models generally do not require scaling.
 
-Do not fit imputers, encoders, scalers, feature selectors, or resampling methods on the complete dataset. Put learned preprocessing inside a scikit-learn pipeline so it is fitted only on training folds.
+Fit imputers, encoders, scalers, feature selectors, and any resampling method only within the training folds. Put learned preprocessing inside a scikit-learn pipeline.
 
-For numeric predictors, use median imputation. For categorical predictors, use most-frequent imputation and \`OneHotEncoder(handle_unknown="ignore")\`. Standardization is appropriate for Logistic Regression, KNN, and SVM. It is not generally required for Decision Trees or Random Forests.
+## Model fitting and evaluation
 
-## 4. Evaluation and tuning
-
-Use the training split for fitting and cross-validation. Use the validation split to compare the models and make model-selection decisions. Report at least:
+Use the training partition for model fitting and cross-validation. Use the validation partition for model comparison and model-selection decisions. Report:
 
 - Accuracy
 - Precision
@@ -52,34 +51,25 @@ Use the training split for fitting and cross-validation. Use the validation spli
 - PR-AUC (Average Precision)
 - Confusion matrix
 
-Tune important hyperparameters without using the test split. Check overfitting using training-fold versus cross-validation scores and/or a clearly defined train-validation comparison. Explain the effect of class imbalance using the actual class counts. Do not apply SMOTE unless the team first demonstrates that it is necessary; any resampling must occur inside the training pipeline and never on validation/test data.
+Tune important hyperparameters without using the test partition. Check generalization by comparing training-fold and cross-validation scores, and by reviewing validation performance.
 
-## 5. Test-set rule
+Assess class imbalance using the actual class counts. Do not apply SMOTE unless the team demonstrates that it is necessary. Any resampling must occur within the training pipeline and must never be applied to validation or test data.
 
-The test split must remain untouched until all members have submitted their validation results and the team has selected one final model. Then:
+For computationally expensive KNN tuning, a reproducible stratified sample may be taken from the training partition. The final validation evaluation should use the complete shared validation partition.
+
+## Final test evaluation
+
+Keep the test partition untouched until all validation results have been submitted and the team has selected one final model.
 
 1. Freeze the selected model and its hyperparameters.
-2. Refit the selected pipeline on the combined training + validation data.
-3. Evaluate it once on the test split.
+2. Refit the selected pipeline on the combined training and validation data.
+3. Evaluate it once on the test partition.
 4. Report the final test metrics and confusion matrix.
 
-Do not use test-set results to change features, thresholds, hyperparameters, or the selected model.
+Do not use test results to change features, thresholds, hyperparameters, or the selected model.
 
-## 6. Member outputs
+## Individual result files
 
-Each member should save their own outputs rather than overwriting another member's files:
+Save model-specific files with the contributor's name in each filename. Each member should provide validation metrics, selected hyperparameters, confusion matrices, validation predictions, generalization checks, and interpretation.
 
-- Validation model comparison CSV
-- Hyperparameters and experimental settings JSON
-- Confusion matrices
-- Validation predictions for error analysis
-- Overfitting/generalization check
-- Relevant interpretation and limitations
-
-Suggested names:
-
-- Serekbol: \`model_comparison_serekbol_validation.csv\`, \`serekbol_model_parameters.json\`, \`serekbol_overfitting_check.csv\`, \`serekbol_validation_predictions.csv\`
-- Ayaulym: corresponding files with \`ayaulym\` in the names
-- Tomiris: corresponding files with \`tomiris\` in the names
-
-The combined comparison table and final test results should be created only after all three members' results are available.
+The combined comparison and final test results are prepared after the three individual model contributions are available.
