@@ -191,7 +191,7 @@ jobs:
               "validated_result_artifact_count": len(all_expected),
               "validated_result_artifacts_by_member": expected_by_member,
           }
-          Path("results/team_part2_reproduction_manifest.json").write_text(
+          Path("results/team_project_reproduction_manifest.json").write_text(
               json.dumps(record, indent=2) + "\\n", encoding="utf-8"
           )
           print(f"Validated {len(all_expected)} expected result artifacts across all members.")
@@ -211,6 +211,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
-            git commit -m "Reproduce all team Part 2 modeling results"
+            git commit -m "Reproduce Part 1 and all team Part 2 results"
             git push origin HEAD:main
           fi
