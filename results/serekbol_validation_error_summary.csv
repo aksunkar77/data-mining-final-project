@@ -1,0 +1,4 @@
+model,False Negative,False Positive,True Negative,True Positive
+K-Nearest Neighbors,2090,786,8720,1514
+Logistic Regression,1779,809,8697,1825
+Majority-class baseline,3604,0,9506,0

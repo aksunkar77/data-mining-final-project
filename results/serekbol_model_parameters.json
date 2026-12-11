@@ -1,0 +1,67 @@
+{
+  "project": "Hotel Booking Cancellation Prediction",
+  "contributor": "Serekbol Aksunkar",
+  "target": "is_canceled",
+  "positive_class": 1,
+  "random_state": 42,
+  "split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "cross_validation": {
+    "method": "StratifiedKFold",
+    "folds": 3
+  },
+  "tuning_metric": "Average Precision (PR-AUC)",
+  "decision_rule": "Default predict() decision rule for each estimator; no threshold tuning",
+  "knn_training_sample_size": 8000,
+  "knn_full_training_size": 61176,
+  "test_partition_used_for_modeling": false,
+  "excluded_columns": [
+    "reservation_status",
+    "reservation_status_date",
+    "agent",
+    "company"
+  ],
+  "logistic_regression_best_parameters": {
+    "classifier__C": 10.0,
+    "classifier__class_weight": null
+  },
+  "logistic_regression_best_cv_average_precision": 0.6815155704930455,
+  "knn_best_parameters": {
+    "classifier__n_neighbors": 25,
+    "classifier__p": 2,
+    "classifier__weights": "distance"
+  },
+  "knn_best_cv_average_precision": 0.6086544701049755,
+  "validation_metrics": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.8025934401220443,
+      "precision": 0.6928625664388762,
+      "recall": 0.5063817980022197,
+      "f1_score": 0.5851234369990381,
+      "roc_auc": 0.8516218099766653,
+      "pr_auc_average_precision": 0.6901655934893784
+    },
+    {
+      "model": "K-Nearest Neighbors",
+      "accuracy": 0.7806254767353166,
+      "precision": 0.6582608695652173,
+      "recall": 0.4200887902330744,
+      "f1_score": 0.5128726287262872,
+      "roc_auc": 0.7966817586789626,
+      "pr_auc_average_precision": 0.6064511954646201
+    },
+    {
+      "model": "Majority-class baseline",
+      "accuracy": 0.7250953470633105,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc_average_precision": 0.27490465293668953
+    }
+  ]
+}

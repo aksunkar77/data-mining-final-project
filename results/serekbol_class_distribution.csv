@@ -1,0 +1,3 @@
+partition,not_canceled_count,canceled_count,not_canceled_percent,canceled_percent
+Training,44359,16817,72.51,27.49
+Validation,9506,3604,72.51,27.49

@@ -1,0 +1,31 @@
+{
+  "status": "completed",
+  "scope": "Serekbol Part 2A only",
+  "dataset_rows": 87396,
+  "dataset_fingerprint": "f36aff60f7df1cfa39082352dd29a9e97ab3b26a1ca4039400c0700aa2514e75",
+  "random_state": 42,
+  "split_fractions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "test_set_used_for_tuning_or_model_selection": false,
+  "validated_result_artifacts": [
+    "results/serekbol_class_distribution.csv",
+    "results/serekbol_logistic_regression_cv_results.csv",
+    "results/serekbol_knn_cv_results.csv",
+    "results/model_comparison_serekbol_validation.csv",
+    "results/serekbol_validation_metric_comparison.png",
+    "results/serekbol_validation_curves.png",
+    "results/serekbol_overfitting_check.csv",
+    "results/serekbol_logistic_coefficients.csv",
+    "results/serekbol_logistic_coefficients.png",
+    "results/serekbol_validation_predictions.csv",
+    "results/serekbol_validation_error_summary.csv",
+    "results/serekbol_confusion_matrix_counts.csv",
+    "results/serekbol_model_parameters.json",
+    "results/confusion_matrices/serekbol_dummy_baseline_validation.png",
+    "results/confusion_matrices/serekbol_logistic_regression_validation.png",
+    "results/confusion_matrices/serekbol_knn_validation.png"
+  ]
+}

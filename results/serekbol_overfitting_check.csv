@@ -1,0 +1,4 @@
+model,cv_mean_training_average_precision,cv_mean_validation_average_precision,held_out_validation_average_precision,training_minus_cv_gap
+Majority-class baseline,,,0.27490465293668953,
+Logistic Regression,0.688335862656008,0.6815155704930455,0.6901655934893784,0.006820292162962538
+K-Nearest Neighbors,0.9999996900121607,0.6086544701049755,0.6064511954646201,0.3913452199071852
