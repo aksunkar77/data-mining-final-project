@@ -86,7 +86,7 @@ jobs:
           ]
           missing = [name for name in expected if not Path(name).is_file()]
           if missing:
-              raise SystemExit("Missing Serekbol result artifacts:\\n" + "\\n".join(missing))
+              raise SystemExit("Missing Serekbol result artifacts:\\n" + "\n".join(missing))
           for name in expected:
               path = Path(name)
               if path.suffix == ".csv":
@@ -108,7 +108,7 @@ jobs:
               "validated_result_artifacts": expected,
           }
           Path("results/serekbol_reproduction_manifest.json").write_text(
-              json.dumps(record, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(record, indent=2) + "\n", encoding="utf-8"
           )
           PY
 
