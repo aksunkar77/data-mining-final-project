@@ -1,0 +1,6 @@
+1. Overall cancellation rate: 27.49%.
+2. Highest cancellation rate by hotel type: City Hotel (30.04%).
+3. Median lead time: canceled=80.0 days; not canceled=38.0 days.
+4. Highest cancellation-rate arrival month: August (32.18%); lowest: November (21.10%).
+5. Median total stay nights: canceled=3.0; not canceled=3.0.
+6. Average special requests: canceled=0.536; not canceled=0.760.
