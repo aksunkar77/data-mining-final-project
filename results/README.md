@@ -13,3 +13,8 @@ Typical files include:
 The shared split files must be committed after they are generated for the first time. All team members must reuse the same split and dataset row order.
 
 Model-specific result files should be kept under distinct names so one member does not overwrite another member's work. Do not report metrics until they have been produced by running the relevant notebook.
+
+
+## Part 1 executed outputs
+
+Part 1 execution artifacts are stored in [`results/part1/`](part1/), including exported EDA figures, statistical-test tables, preprocessing summaries, feature-engineering outputs, mutual-information ranking, PCA explained variance, and the feature-engineered CSV. The companion review notebook is [`notebooks/Part1_Executed_Results.ipynb`](../notebooks/Part1_Executed_Results.ipynb).
