@@ -1,60 +1,63 @@
-# Part 1 — Executed Results
+# Part 1 — Executed analysis and results
 
-These outputs were generated from the uploaded Hotel Booking Demand CSV using the Part 1 analysis workflow and random_state=42.
+This folder contains the exported outputs of the Part 1 Hotel Booking Demand analysis. Figures and tables are committed so the results can be reviewed directly on GitHub without executing the notebook.
 
-## Dataset and preprocessing
+## Dataset and preprocessing summary
 
-- Raw data: 119,390 rows × 32 columns.
-- Exact duplicate rows removed: 31,994.
-- Processed data: 87,396 rows × 37 columns.
-- Remaining missing values after documented treatment: 0.
-- Negative ADR records: 1; zero-guest records: 166; zero-night records: 651.
-- Feature-engineered data: 87,396 rows × 40 columns.
+| Check | Recorded result |
+|---|---:|
+| Raw dataset | 119,390 rows × 32 columns |
+| Exact duplicate rows removed | 31,994 |
+| Processed dataset | 87,396 rows × 37 columns |
+| Feature-engineered dataset | 87,396 rows × 40 columns |
+| Remaining missing values after treatment | 0 |
+| Negative ADR records flagged | 1 |
+| Zero-guest records flagged | 166 |
+| Zero-night records flagged | 651 |
 
-## Main descriptive observations
+## Exploratory findings
 
-- Overall cancellation rate: 27.49%.
-- Highest cancellation rate by hotel type: City Hotel (30.04%).
-- Median lead time: canceled=80.0 days; not canceled=38.0 days.
-- Highest cancellation-rate arrival month: August (32.18%); lowest: November (21.10%).
-- Median total stay nights: canceled=3.0; not canceled=3.0.
-- Average special requests: canceled=0.536; not canceled=0.760.
+- Overall booking cancellation rate: **27.49%**.
+- City Hotel cancellation rate: **30.04%**.
+- Median lead time: **80 days** for canceled bookings and **38 days** for non-canceled bookings.
+- Highest cancellation-rate arrival month: **August (32.18%)**; lowest: **November (21.10%)**.
+- Median stay length: **3 nights** for both cancellation groups.
+- Average special requests: **0.536** for canceled bookings and **0.760** for non-canceled bookings.
 
-## Statistical tests
+## Statistical analysis
 
-- Mann–Whitney U test (lead_time by cancellation): U=984,016,409, p-value reported as 0; alpha=0.05.
-- Chi-square test (hotel type vs cancellation): χ²=447.664, df=1, p-value=2.32588e-99; alpha=0.05.
+- Mann–Whitney U test for lead time by cancellation: U = 984,016,409; the computed p-value is below floating-point display precision (shown as 0.0).
+- Chi-square test for hotel type and cancellation: χ² = 447.664, df = 1, p = 2.33 × 10⁻⁹⁹.
 
-The tests indicate statistically detectable distribution difference/association; they do not establish causality. A p-value shown as 0.0 is below floating-point display precision, not literally zero.
+These results indicate statistical differences/associations in this dataset; they do not demonstrate causation. A p-value displayed as 0.0 should be interpreted as below display precision, not literally zero.
 
-## Feature engineering and exploratory ranking
+## Feature engineering and dimensionality analysis
 
-Created features: is_family_booking, weekend_night_share, has_special_request.
+The workflow creates `is_family_booking`, `weekend_night_share`, and `has_special_request`. Mutual information is estimated on a reproducible 30,000-row sample. The top-ranked features are lead_time (0.03799), adr (0.03613), required_car_parking_spaces (0.02429), market_segment (0.02414), and country (0.02186). In the exploratory PCA analysis, 15 components are needed to reach at least 90% cumulative explained variance across 25 numeric predictors.
 
-The mutual-information ranking uses a reproducible sample of 30,000 rows. Top five:
+## Visual gallery
 
-| feature                     |   mutual_information |
-|:----------------------------|---------------------:|
-| lead_time                   |            0.0379922 |
-| adr                         |            0.0361339 |
-| required_car_parking_spaces |            0.0242863 |
-| market_segment              |            0.0241402 |
-| country                     |            0.0218578 |
+| Figure | Preview |
+|---|---|
+| Missing values | ![Missing values](01_missing_values.png) |
+| Target class distribution | ![Class distribution](02_class_distribution.png) |
+| Cancellation by hotel type | ![Cancellation by hotel](03_cancellation_by_hotel.png) |
+| Cancellation by lead time | ![Cancellation by lead time](04_cancellation_by_lead_time.png) |
+| Cancellation by deposit type | ![Cancellation by deposit](05_cancellation_by_deposit_type.png) |
+| Cancellation by arrival month | ![Cancellation by month](06_cancellation_by_arrival_month.png) |
+| ADR distribution | ![ADR distribution](07_adr_distribution_by_cancellation.png) |
+| Median stay length | ![Median stay length](08_median_stay_length.png) |
+| Top mutual-information features | ![Mutual information](09_mutual_information_top20.png) |
+| PCA cumulative explained variance | ![PCA explained variance](10_pca_cumulative_explained_variance.png) |
 
-## PCA suitability
+## Data tables and supporting files
 
-- Numeric predictors assessed: 25.
-- Components needed to reach at least 90% cumulative explained variance: 15.
+- `dataset_structure.csv`, `descriptive_statistics.csv`
+- `missing_values_before.csv`, `missing_values_after.csv`, `duplicate_summary.csv`, `iqr_outlier_report.csv`
+- `statistical_tests.csv`, `hotel_cancellation_contingency.csv`, `hotel_cancellation_expected_counts.csv`
+- `engineered_features_summary.csv`, `engineered_features_preview.csv`, `engineered_feature_cancellation_rates.csv`
+- `class_distribution.csv`, `mutual_information_feature_ranking.csv`, `pca_explained_variance.csv`
+- `eda_conclusions.txt`, `run_summary.json`, `manifest.json`
+- `hotel_bookings_feature_engineered.csv.gz` — compressed, downloadable feature-engineered data.
 
-PCA is exploratory only; the Part 2 modeling pipeline should fit transformations on training folds only.
-
-## Files
-
-- PNG visualizations: missing values, target distribution, hotel/lead-time/deposit/month cancellation patterns, ADR distribution, median stay, mutual information, PCA.
-- CSV outputs: structural summary, descriptive statistics, missingness, duplicates, outlier report, statistical tests, engineered feature summaries, MI ranking, and PCA explained variance.
-- Feature-engineered dataset: `hotel_bookings_feature_engineered.csv.gz` (gzip-compressed CSV; decompress before loading if needed).
-- JSON: machine-readable run summary and file hash manifest.
-
-## Reproducibility
-
-Random seed: 42. The input CSV is not duplicated into this results directory. The file `hotel_bookings_feature_engineered.csv` is the processed output used by the group's later stage.
+Random state: **42**. The manifest records output file sizes and SHA-256 hashes for integrity checks.
