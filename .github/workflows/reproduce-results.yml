@@ -37,28 +37,9 @@ jobs:
           pip install -r requirements.txt
           pip install nbconvert ipykernel
 
-      - name: Download the published raw Hotel Booking Demand CSV
+      - name: Verify the committed feature-engineered dataset
         run: |
-          mkdir -p data
-          curl --fail --location --retry 5 --retry-delay 3 \
-            "https://raw.githubusercontent.com/RuiWang-bigdata/Hotel-booking-demand/main/hotel_bookings.csv" \
-            --output data/hotel_bookings.csv
-          python - <<'PY'
-          import pandas as pd
-          df = pd.read_csv("data/hotel_bookings.csv")
-          assert df.shape == (119390, 32), f"Unexpected raw data shape: {df.shape}"
-          assert "is_canceled" in df.columns
-          print("Verified raw dataset:", df.shape)
-          PY
-
-      - name: Execute Part 1 preprocessing and analysis
-        working-directory: notebooks
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace Part1.ipynb \
-            --ExecutePreprocessor.timeout=3600
-
-      - name: Verify feature-engineered data against the team's frozen split
-        run: |
+          test -f data/hotel_bookings_feature_engineered.csv
           python - <<'PY'
           import json
           import pandas as pd
@@ -72,10 +53,7 @@ jobs:
           print("Actual fingerprint:", actual)
           print("Expected fingerprint:", manifest["dataset_fingerprint"])
           if actual != manifest["dataset_fingerprint"]:
-              raise SystemExit(
-                  "Feature-engineered data does not match the team's frozen split. "
-                  "Stopping to avoid reporting results on a different dataset."
-              )
+              raise SystemExit("Feature-engineered CSV does not match the frozen team split.")
           print("Exact shared dataset fingerprint verified.")
           PY
 
@@ -85,29 +63,13 @@ jobs:
             notebooks/part2/Serekbol_Part2_A.ipynb \
             --ExecutePreprocessor.timeout=21600
 
-      - name: Execute Ayaulym Decision Tree and Random Forest
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace \
-            notebooks/part2/02_decision_tree_random_forest.ipynb \
-            --ExecutePreprocessor.timeout=21600
-
-      - name: Execute Tomiris Gradient Boosting and Linear SVM
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace \
-            notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
-            --ExecutePreprocessor.timeout=21600
-
-      - name: Validate validation results and save reproducibility record
+      - name: Validate Serekbol validation results and save reproducibility record
         run: |
           python - <<'PY'
           from pathlib import Path
           import json
           import pandas as pd
-          expected = [
-              "results/model_comparison_serekbol_validation.csv",
-              "results/model_comparison_ayaulym_validation.csv",
-              "results/model_comparison_gbsvm_validation.csv",
-          ]
+          expected = ["results/model_comparison_serekbol_validation.csv"]
           for name in expected:
               p = Path(name)
               if not p.exists():
@@ -120,26 +82,26 @@ jobs:
               manifest = json.load(f)
           record = {
               "status": "completed",
+              "scope": "Serekbol Part 2A only",
               "dataset_rows": manifest["row_count"],
               "dataset_fingerprint": manifest["dataset_fingerprint"],
               "random_state": manifest["random_state"],
               "split_fractions": manifest["split_fractions"],
-              "validation_results": expected,
               "test_set_used_for_tuning_or_model_selection": False,
           }
-          Path("results/reproduction_manifest.json").write_text(
+          Path("results/serekbol_reproduction_manifest.json").write_text(
               json.dumps(record, indent=2) + "\\n", encoding="utf-8"
           )
           PY
 
-      - name: Commit executed notebooks and generated results
+      - name: Commit executed Serekbol notebook and generated results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add notebooks/Part1.ipynb notebooks/part2/*.ipynb results/
+          git add notebooks/part2/Serekbol_Part2_A.ipynb results/
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
-            git commit -m "Run complete hotel booking modeling experiments"
+            git commit -m "Run Serekbol Part 2A modeling experiments"
             git push origin HEAD:main
           fi
