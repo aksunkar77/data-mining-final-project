@@ -37,3 +37,9 @@ The notebook uses the training and validation partitions only. The test partitio
 ## Output location
 
 Generated tables, plots, predictions, experiment metadata, and validation-stage model files are written to the repository's `results/` and `models/` directories. See the README files in those directories for details.
+
+## Bolegenova Ayaulym
+
+**Notebook:** [02_decision_tree_random_forest.ipynb](02_decision_tree_random_forest.ipynb)
+
+Decision Tree and Random Forest: tuning, validation metrics, confusion matrices, overfitting check, feature importance and error analysis. Outputs in `results/` start with `ayaulym_`. The first run takes about 15 minutes on one CPU core.
