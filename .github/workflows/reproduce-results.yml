@@ -55,73 +55,130 @@ jobs:
           print("Exact shared dataset fingerprint verified.")
           PY
 
-      - name: Execute Serekbol baseline, Logistic Regression, and KNN
+      - name: Execute Serekbol Part 2A - baseline, Logistic Regression, and KNN
         run: |
           jupyter nbconvert --to notebook --execute --inplace \
             notebooks/part2/Serekbol_Part2_A.ipynb \
             --ExecutePreprocessor.timeout=21600
 
-      - name: Validate all Serekbol result artifacts and save reproducibility record
+      - name: Execute Ayaulym Part 2B - Decision Tree and Random Forest
+        run: |
+          jupyter nbconvert --to notebook --execute --inplace \
+            notebooks/part2/02_decision_tree_random_forest.ipynb \
+            --ExecutePreprocessor.timeout=21600
+
+      - name: Execute Tomiris Part 2C - Gradient Boosting and Linear SVM
+        run: |
+          jupyter nbconvert --to notebook --execute --inplace \
+            notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
+            --ExecutePreprocessor.timeout=21600
+
+      - name: Validate all team result artifacts and save reproducibility record
         run: |
           python - <<'PY'
           from pathlib import Path
           import json
           import pandas as pd
 
-          expected = [
-              "results/serekbol_class_distribution.csv",
-              "results/serekbol_logistic_regression_cv_results.csv",
-              "results/serekbol_knn_cv_results.csv",
-              "results/model_comparison_serekbol_validation.csv",
-              "results/serekbol_validation_metric_comparison.png",
-              "results/serekbol_validation_curves.png",
-              "results/serekbol_overfitting_check.csv",
-              "results/serekbol_logistic_coefficients.csv",
-              "results/serekbol_logistic_coefficients.png",
-              "results/serekbol_validation_predictions.csv",
-              "results/serekbol_validation_error_summary.csv",
-              "results/serekbol_confusion_matrix_counts.csv",
-              "results/serekbol_model_parameters.json",
-              "results/confusion_matrices/serekbol_dummy_baseline_validation.png",
-              "results/confusion_matrices/serekbol_logistic_regression_validation.png",
-              "results/confusion_matrices/serekbol_knn_validation.png",
-          ]
-          missing = [name for name in expected if not Path(name).is_file()]
-          if missing:
-              raise SystemExit("Missing Serekbol result artifacts:\\n" + "\n".join(missing))
-          for name in expected:
-              path = Path(name)
-              if path.suffix == ".csv":
-                  frame = pd.read_csv(path)
-                  if frame.empty:
-                      raise SystemExit(f"Empty result CSV: {name}")
-              print(f"Verified: {name} ({path.stat().st_size:,} bytes)")
+          expected_by_member = {
+              "serekbol": [
+                  "results/serekbol_class_distribution.csv",
+                  "results/serekbol_logistic_regression_cv_results.csv",
+                  "results/serekbol_knn_cv_results.csv",
+                  "results/model_comparison_serekbol_validation.csv",
+                  "results/serekbol_validation_metric_comparison.png",
+                  "results/serekbol_validation_curves.png",
+                  "results/serekbol_overfitting_check.csv",
+                  "results/serekbol_logistic_coefficients.csv",
+                  "results/serekbol_logistic_coefficients.png",
+                  "results/serekbol_validation_predictions.csv",
+                  "results/serekbol_validation_error_summary.csv",
+                  "results/serekbol_confusion_matrix_counts.csv",
+                  "results/serekbol_model_parameters.json",
+                  "results/confusion_matrices/serekbol_dummy_baseline_validation.png",
+                  "results/confusion_matrices/serekbol_logistic_regression_validation.png",
+                  "results/confusion_matrices/serekbol_knn_validation.png",
+              ],
+              "ayaulym": [
+                  "results/ayaulym_decision_tree_cv_results.csv",
+                  "results/ayaulym_random_forest_cv_results.csv",
+                  "results/model_comparison_ayaulym_validation.csv",
+                  "results/ayaulym_decision_tree_top_levels.png",
+                  "results/ayaulym_validation_curves.png",
+                  "results/ayaulym_overfitting_check.csv",
+                  "results/ayaulym_impurity_importance.csv",
+                  "results/ayaulym_rf_permutation_importance.csv",
+                  "results/ayaulym_feature_importance.png",
+                  "results/ayaulym_validation_predictions.csv",
+                  "results/ayaulym_model_parameters.json",
+                  "results/confusion_matrices/ayaulym_decision_tree_validation.png",
+                  "results/confusion_matrices/ayaulym_random_forest_validation.png",
+              ],
+              "tomiris": [
+                  "results/gbsvm_gradient_boosting_cv_results.csv",
+                  "results/gbsvm_linear_svm_cv_results.csv",
+                  "results/gbsvm_svm_class_weight.csv",
+                  "results/model_comparison_gbsvm_validation.csv",
+                  "results/gbsvm_validation_curves.png",
+                  "results/gbsvm_overfitting_check.csv",
+                  "results/gbsvm_gb_permutation_importance.csv",
+                  "results/gbsvm_gb_permutation_importance.png",
+                  "results/gbsvm_svm_coefficients.csv",
+                  "results/gbsvm_svm_coefficients.png",
+                  "results/gbsvm_gb_sensitivity.csv",
+                  "results/gbsvm_validation_predictions.csv",
+                  "results/gbsvm_model_parameters.json",
+                  "results/confusion_matrices/gbsvm_gradient_boosting_validation.png",
+                  "results/confusion_matrices/gbsvm_linear_svm_validation.png",
+              ],
+          }
+
+          all_expected = []
+          for member, expected in expected_by_member.items():
+              missing = [name for name in expected if not Path(name).is_file()]
+              if missing:
+                  raise SystemExit(
+                      f"Missing {member} result artifacts:\\n" + "\\n".join(missing)
+                  )
+              for name in expected:
+                  path = Path(name)
+                  if path.suffix == ".csv":
+                      frame = pd.read_csv(path)
+                      if frame.empty:
+                          raise SystemExit(f"Empty result CSV: {name}")
+                  print(f"Verified [{member}]: {name} ({path.stat().st_size:,} bytes)")
+              all_expected.extend(expected)
 
           with open("results/split_manifest.json", encoding="utf-8") as f:
               manifest = json.load(f)
           record = {
               "status": "completed",
-              "scope": "Serekbol Part 2A only",
+              "scope": "All team Part 2 modeling notebooks (Serekbol 2A, Ayaulym 2B, Tomiris 2C)",
               "dataset_rows": manifest["row_count"],
               "dataset_fingerprint": manifest["dataset_fingerprint"],
               "random_state": manifest["random_state"],
               "split_fractions": manifest["split_fractions"],
               "test_set_used_for_tuning_or_model_selection": False,
-              "validated_result_artifacts": expected,
+              "validated_result_artifact_count": len(all_expected),
+              "validated_result_artifacts_by_member": expected_by_member,
           }
-          Path("results/serekbol_reproduction_manifest.json").write_text(
-              json.dumps(record, indent=2) + "\n", encoding="utf-8"
+          Path("results/team_part2_reproduction_manifest.json").write_text(
+              json.dumps(record, indent=2) + "\\n", encoding="utf-8"
           )
+          print(f"Validated {len(all_expected)} expected result artifacts across all members.")
           PY
 
-      - name: Commit executed Serekbol notebook and generated results
+      - name: Commit all executed Part 2 notebooks and generated results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add notebooks/part2/Serekbol_Part2_A.ipynb results/
+          git add notebooks/part2/Serekbol_Part2_A.ipynb \
+                  notebooks/part2/02_decision_tree_random_forest.ipynb \
+                  notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
+                  results/
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
-            git commit -m "Run Serekbol Part 2A modeling experiments"
+            git commit -m "Reproduce all team Part 2 modeling results"
             git push origin HEAD:main
           fi
