@@ -55,6 +55,21 @@ jobs:
           print("Exact shared dataset fingerprint verified.")
           PY
 
+      - name: Check that the original Part 1 dataset is available
+        run: |
+          if [ ! -f data/hotel_bookings.csv ]; then
+            echo "::error::Part 1 cannot run because data/hotel_bookings.csv is missing. Add the original Hotel Booking Demand CSV to data/ and rerun this workflow."
+            exit 1
+          fi
+
+      - name: Execute Part 1 - preprocessing, EDA, and feature engineering
+        run: |
+          jupyter nbconvert --to notebook --execute --inplace \
+            notebooks/Part1.ipynb \
+            --ExecutePreprocessor.timeout=21600
+          test -s data/hotel_bookings_preprocessed.csv
+          test -s data/hotel_bookings_feature_engineered.csv
+
       - name: Execute Serekbol Part 2A - baseline, Logistic Regression, and KNN
         run: |
           jupyter nbconvert --to notebook --execute --inplace \
@@ -73,12 +88,25 @@ jobs:
             notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
             --ExecutePreprocessor.timeout=21600
 
-      - name: Validate all team result artifacts and save reproducibility record
+      - name: Validate Part 1 outputs, all team results, and save reproducibility record
         run: |
           python - <<'PY'
           from pathlib import Path
           import json
           import pandas as pd
+
+          part1_outputs = [
+              "data/hotel_bookings_preprocessed.csv",
+              "data/hotel_bookings_feature_engineered.csv",
+          ]
+          for name in part1_outputs:
+              path = Path(name)
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty Part 1 output: {name}")
+              frame = pd.read_csv(path)
+              if frame.empty:
+                  raise SystemExit(f"Empty Part 1 dataset: {name}")
+              print(f"Verified [Part 1]: {name} ({len(frame):,} rows, {len(frame.columns)} columns)")
 
           expected_by_member = {
               "serekbol": [
@@ -153,7 +181,8 @@ jobs:
               manifest = json.load(f)
           record = {
               "status": "completed",
-              "scope": "All team Part 2 modeling notebooks (Serekbol 2A, Ayaulym 2B, Tomiris 2C)",
+              "scope": "Part 1 preprocessing/EDA/feature engineering plus all team Part 2 modeling notebooks (Serekbol 2A, Ayaulym 2B, Tomiris 2C)",
+              "part1_outputs": part1_outputs,
               "dataset_rows": manifest["row_count"],
               "dataset_fingerprint": manifest["dataset_fingerprint"],
               "random_state": manifest["random_state"],
@@ -168,11 +197,14 @@ jobs:
           print(f"Validated {len(all_expected)} expected result artifacts across all members.")
           PY
 
-      - name: Commit all executed Part 2 notebooks and generated results
+      - name: Commit executed Part 1 and Part 2 notebooks, datasets, and generated results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add notebooks/part2/Serekbol_Part2_A.ipynb \
+          git add notebooks/Part1.ipynb \
+                  data/hotel_bookings_preprocessed.csv \
+                  data/hotel_bookings_feature_engineered.csv \
+                  notebooks/part2/Serekbol_Part2_A.ipynb \
                   notebooks/part2/02_decision_tree_random_forest.ipynb \
                   notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
                   results/
