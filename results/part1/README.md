@@ -51,7 +51,8 @@ PCA is exploratory only; the Part 2 modeling pipeline should fit transformations
 ## Files
 
 - PNG visualizations: missing values, target distribution, hotel/lead-time/deposit/month cancellation patterns, ADR distribution, median stay, mutual information, PCA.
-- CSV outputs: structural summary, descriptive statistics, missingness, duplicates, outlier report, statistical tests, engineered feature summaries, MI ranking, PCA explained variance, feature-engineered dataset.
+- CSV outputs: structural summary, descriptive statistics, missingness, duplicates, outlier report, statistical tests, engineered feature summaries, MI ranking, and PCA explained variance.
+- Feature-engineered dataset: `hotel_bookings_feature_engineered.csv.gz` (gzip-compressed CSV; decompress before loading if needed).
 - JSON: machine-readable run summary and file hash manifest.
 
 ## Reproducibility
