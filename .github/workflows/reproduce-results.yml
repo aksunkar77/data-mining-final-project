@@ -202,12 +202,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add notebooks/Part1.ipynb \
-                  data/hotel_bookings_preprocessed.csv \
-                  data/hotel_bookings_feature_engineered.csv \
                   notebooks/part2/Serekbol_Part2_A.ipynb \
                   notebooks/part2/02_decision_tree_random_forest.ipynb \
                   notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
                   results/
+          git add -f data/hotel_bookings_preprocessed.csv data/hotel_bookings_feature_engineered.csv
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
