@@ -59,21 +59,42 @@ jobs:
             notebooks/part2/Serekbol_Part2_A.ipynb \
             --ExecutePreprocessor.timeout=21600
 
-      - name: Validate Serekbol validation results and save reproducibility record
+      - name: Validate all Serekbol result artifacts and save reproducibility record
         run: |
           python - <<'PY'
           from pathlib import Path
           import json
           import pandas as pd
-          expected = ["results/model_comparison_serekbol_validation.csv"]
+
+          expected = [
+              "results/serekbol_class_distribution.csv",
+              "results/serekbol_logistic_regression_cv_results.csv",
+              "results/serekbol_knn_cv_results.csv",
+              "results/model_comparison_serekbol_validation.csv",
+              "results/serekbol_validation_metric_comparison.png",
+              "results/serekbol_validation_curves.png",
+              "results/serekbol_overfitting_check.csv",
+              "results/serekbol_logistic_coefficients.csv",
+              "results/serekbol_logistic_coefficients.png",
+              "results/serekbol_validation_predictions.csv",
+              "results/serekbol_validation_error_summary.csv",
+              "results/serekbol_confusion_matrix_counts.csv",
+              "results/serekbol_model_parameters.json",
+              "results/confusion_matrices/serekbol_dummy_baseline_validation.png",
+              "results/confusion_matrices/serekbol_logistic_regression_validation.png",
+              "results/confusion_matrices/serekbol_knn_validation.png",
+          ]
+          missing = [name for name in expected if not Path(name).is_file()]
+          if missing:
+              raise SystemExit("Missing Serekbol result artifacts:\\n" + "\\n".join(missing))
           for name in expected:
-              p = Path(name)
-              if not p.exists():
-                  raise SystemExit(f"Missing required model comparison: {name}")
-              df = pd.read_csv(p)
-              if df.empty:
-                  raise SystemExit(f"Empty model comparison: {name}")
-              print(name, df.shape, list(df.columns))
+              path = Path(name)
+              if path.suffix == ".csv":
+                  frame = pd.read_csv(path)
+                  if frame.empty:
+                      raise SystemExit(f"Empty result CSV: {name}")
+              print(f"Verified: {name} ({path.stat().st_size:,} bytes)")
+
           with open("results/split_manifest.json", encoding="utf-8") as f:
               manifest = json.load(f)
           record = {
@@ -84,9 +105,10 @@ jobs:
               "random_state": manifest["random_state"],
               "split_fractions": manifest["split_fractions"],
               "test_set_used_for_tuning_or_model_selection": False,
+              "validated_result_artifacts": expected,
           }
           Path("results/serekbol_reproduction_manifest.json").write_text(
-              json.dumps(record, indent=2) + "\n", encoding="utf-8"
+              json.dumps(record, indent=2) + "\\n", encoding="utf-8"
           )
           PY
 
