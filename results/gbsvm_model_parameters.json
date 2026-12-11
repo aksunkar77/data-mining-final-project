@@ -1,0 +1,35 @@
+{
+  "random_state": 42,
+  "tuning_metric": "average_precision",
+  "cv_folds": 3,
+  "test_partition_used": false,
+  "gradient_boosting_best_parameters": {
+    "classifier__learning_rate": 0.1,
+    "classifier__max_depth": 5,
+    "classifier__n_estimators": 300
+  },
+  "linear_svm_best_parameters": {
+    "classifier__C": 1.0,
+    "classifier__class_weight": null
+  },
+  "validation_metrics": [
+    {
+      "model": "Gradient Boosting",
+      "accuracy": 0.8403508771929824,
+      "precision": 0.7439457539554407,
+      "recall": 0.6392896781354052,
+      "f1_score": 0.6876585584241158,
+      "roc_auc": 0.8995965046201325,
+      "pr_auc_average_precision": 0.7827849391509843
+    },
+    {
+      "model": "Linear SVM",
+      "accuracy": 0.8017543859649123,
+      "precision": 0.6988523941432528,
+      "recall": 0.4900110987791343,
+      "f1_score": 0.5760887294079269,
+      "roc_auc": 0.8492592621565256,
+      "pr_auc_average_precision": 0.6876941124333513
+    }
+  ]
+}

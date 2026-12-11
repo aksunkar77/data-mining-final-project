@@ -1,0 +1,12 @@
+{
+  "dataset_fingerprint": "f36aff60f7df1cfa39082352dd29a9e97ab3b26a1ca4039400c0700aa2514e75",
+  "row_count": 87396,
+  "target_column": "is_canceled",
+  "random_state": 42,
+  "split_fractions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "split_method": "two-stage stratified train_test_split"
+}
