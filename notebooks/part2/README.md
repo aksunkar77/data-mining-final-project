@@ -1,45 +1,46 @@
 # Part 2 — Classification Models
 
-This folder contains the individual modeling notebooks for the Hotel Booking Cancellation Prediction project.
+This folder contains the team's individual modeling notebooks for the Hotel Booking Cancellation Prediction project.
 
-## Serekbol Aksunkar
+## Contributions
 
-**Notebook:** [Serekbol_Part2_A.ipynb](Serekbol_Part2_A.ipynb)
+### Serekbol Aksunkar — Part 2A
 
-The notebook covers:
-- a majority-class DummyClassifier baseline;
-- Logistic Regression, including cross-validated hyperparameter tuning;
-- K-Nearest Neighbors (KNN), including cross-validated hyperparameter tuning;
-- class-distribution analysis;
-- validation metrics: accuracy, precision, recall, F1-score, ROC-AUC, and Average Precision (PR-AUC);
-- validation confusion matrices and ROC / precision-recall curves;
-- training-versus-cross-validation generalization checks;
-- Logistic Regression coefficient analysis;
-- false-positive and false-negative summaries;
-- saved validation predictions, parameters, and model artifacts.
+**[Serekbol_Part2_A.ipynb](Serekbol_Part2_A.ipynb)**
 
-KNN tuning uses a reproducible stratified sample of up to 8,000 records from the training partition to keep distance calculations manageable. Its final validation evaluation uses the complete validation partition, as do the other assigned models.
+- Majority-class DummyClassifier baseline.
+- Logistic Regression with cross-validated hyperparameter tuning.
+- K-Nearest Neighbors with cross-validated hyperparameter tuning.
+- Class-distribution analysis and validation metrics: accuracy, precision, recall, F1-score, ROC-AUC, and Average Precision (PR-AUC).
+- Confusion matrices, ROC / precision-recall curves, training-versus-validation generalization checks, coefficient analysis, and validation error summaries.
 
-## Running the notebook
+KNN hyperparameter search uses a reproducible stratified training sample to keep distance calculations manageable; the final validation evaluation uses the complete validation partition.
 
-Run the notebook from the cloned repository. The shared helper is maintained once in `src/modeling_utils.py`; do not create separate copies of this file in individual notebook folders.
+### Bolegenova Ayaulym — Part 2B
 
-Before starting:
-1. Install dependencies from the repository's `requirements.txt`.
-2. Run `notebooks/Part1.ipynb` and confirm that `data/hotel_bookings_feature_engineered.csv` exists.
-3. Read `notebooks/PART2_SHARED_PROTOCOL.md`.
-4. Run this notebook from top to bottom.
+**[02_decision_tree_random_forest.ipynb](02_decision_tree_random_forest.ipynb)**
 
-On its first successful run, the notebook creates the shared split artifacts in `results/`. Commit `split_indices.csv` and `split_manifest.json` so the other team members can reuse the exact same split.
+Decision Tree and Random Forest experiments, including cross-validation, validation comparisons, confusion matrices, overfitting checks, feature importance, permutation importance, and prediction outputs.
 
-The notebook uses the training and validation partitions only. The test partition remains untouched until the team has chosen its final model.
+### Kairzhan Tomiris — Part 2C
 
-## Output location
+**[tomiris_03_gradient_boosting_svm.ipynb](tomiris_03_gradient_boosting_svm.ipynb)**
 
-Generated tables, plots, predictions, experiment metadata, and validation-stage model files are written to the repository's `results/` and `models/` directories. See the README files in those directories for details.
+Gradient Boosting and Linear SVM experiments, including cross-validation, class-weight analysis, validation metrics, confusion matrices, generalization checks, permutation importance, coefficient analysis, sensitivity analysis, and prediction outputs.
 
-## Bolegenova Ayaulym
+## Running the notebooks
 
-**Notebook:** [02_decision_tree_random_forest.ipynb](02_decision_tree_random_forest.ipynb)
+1. Install the root project dependencies.
+2. Confirm that `data/hotel_bookings_feature_engineered.csv` is present and corresponds to `results/split_manifest.json`.
+3. Read [the shared protocol](../PART2_SHARED_PROTOCOL.md).
+4. Run the selected notebook from top to bottom.
 
-Decision Tree and Random Forest: tuning, validation metrics, confusion matrices, overfitting check, feature importance and error analysis. Outputs in `results/` start with `ayaulym_`. The first run takes about 15 minutes on one CPU core.
+The shared split is validated rather than silently regenerated. Restore the committed `results/split_indices.csv` and `results/split_manifest.json` together if either is missing or inconsistent.
+
+## Outputs
+
+All exported tables, plots, predictions, parameters, and confusion matrices are saved under the root `results/` directory. Files are prefixed by contributor/model family where appropriate. See [results/README.md](../../results/README.md).
+
+## Evaluation policy
+
+The notebooks use training data for fitting and cross-validation, and validation data for model comparison. The test partition is reserved for one final evaluation after the team has selected its model. Validation results must not be presented as final test performance.
