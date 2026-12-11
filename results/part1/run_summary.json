@@ -1,0 +1,33 @@
+{
+  "raw_shape": [
+    119390,
+    32
+  ],
+  "processed_shape": [
+    87396,
+    37
+  ],
+  "feature_engineered_shape": [
+    87396,
+    40
+  ],
+  "duplicates_found_removed": 31994,
+  "remaining_missing_values": 0,
+  "negative_adr_count": 1,
+  "zero_guest_count": 166,
+  "zero_night_count": 651,
+  "engineered_features": [
+    "is_family_booking",
+    "weekend_night_share",
+    "has_special_request"
+  ],
+  "mutual_information_sample_size": 30000,
+  "numeric_predictor_count_for_pca": 25,
+  "components_for_90_percent_variance": 15,
+  "mann_whitney_u": 984016409.0,
+  "mann_whitney_p_value": 0.0,
+  "chi_square": 447.6635858339745,
+  "chi_square_dof": 1,
+  "chi_square_p_value": 2.325877630100099e-99,
+  "random_state": 42
+}

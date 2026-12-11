@@ -1,0 +1,3 @@
+test,statistic,degrees_of_freedom,p_value,alpha,significant
+Mann-Whitney U: lead_time by cancellation status,984016409.0,,0.0,0.05,True
+Chi-square: hotel type vs cancellation status,447.6635858339745,1.0,2.325877630100099e-99,0.05,True

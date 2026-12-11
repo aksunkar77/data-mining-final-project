@@ -1,0 +1,157 @@
+[
+  {
+    "file": "01_missing_values.png",
+    "size_bytes": 44714,
+    "sha256": "e229351c06adfd921a228cfa118761941b48b5f7833a6e0145cbda4b0214f46c"
+  },
+  {
+    "file": "02_class_distribution.png",
+    "size_bytes": 39212,
+    "sha256": "39647bdad5be29f59a4a315ba4b04d1c40df4ac3c5d2f35bed3cdad0c179baed"
+  },
+  {
+    "file": "03_cancellation_by_hotel.png",
+    "size_bytes": 31581,
+    "sha256": "ba2df6fd71fc8bc6c339db5126b43070153214b1429d20ae376f3e79a7ea1ba4"
+  },
+  {
+    "file": "04_cancellation_by_lead_time.png",
+    "size_bytes": 44224,
+    "sha256": "f47ab827c40c0723514717e392def4ac32e9bd0d8491d0f3c4d05666404bdb65"
+  },
+  {
+    "file": "05_cancellation_by_deposit_type.png",
+    "size_bytes": 33835,
+    "sha256": "5026a03baaf1b6f25d6d6eb556b1323e53e3dc3551c7feeca14e29972018b66f"
+  },
+  {
+    "file": "06_cancellation_by_arrival_month.png",
+    "size_bytes": 99250,
+    "sha256": "761f9b3350bde730e739cf176c83cfddc67b179ed117c9bd6b07b22bb6f5ca10"
+  },
+  {
+    "file": "07_adr_distribution_by_cancellation.png",
+    "size_bytes": 61641,
+    "sha256": "a225e2a15324cb546acb836dd407b420bdc8be70c4670764e5c4811b950eda83"
+  },
+  {
+    "file": "08_median_stay_length.png",
+    "size_bytes": 31715,
+    "sha256": "f393ea4fa4f7ebde3cf513b61248a1914b8b0415c942b4b23c059ce56884e995"
+  },
+  {
+    "file": "09_mutual_information_top20.png",
+    "size_bytes": 112119,
+    "sha256": "d4f03a5d58769cde2953174c969151ed1b3a4bcafc50cedab00035de7a8ca2e0"
+  },
+  {
+    "file": "10_pca_cumulative_explained_variance.png",
+    "size_bytes": 60356,
+    "sha256": "8060f1646c8cb30ee438a0cad546f1e6d7d69c9e6a2937b2a67ae0def79ceabc"
+  },
+  {
+    "file": "README.md",
+    "size_bytes": 2839,
+    "sha256": "391a29107a55003052f644d614d48b3b4d6a95cb263e8d6a83cd339deed3606f"
+  },
+  {
+    "file": "class_distribution.csv",
+    "size_bytes": 57,
+    "sha256": "cea283b8aa5dccb11281496490fff090447b90442b9f629de834087d7614c8cb"
+  },
+  {
+    "file": "dataset_structure.csv",
+    "size_bytes": 855,
+    "sha256": "cdcfb4362b27aeecb0d5a14e8b8075365529e5dbbcb39fd2037dd7a31bd4d95d"
+  },
+  {
+    "file": "descriptive_statistics.csv",
+    "size_bytes": 2396,
+    "sha256": "f2345da5cde9411272061ebb4e1fa6a1facd453c083c429206499a170a8fbffc"
+  },
+  {
+    "file": "duplicate_summary.csv",
+    "size_bytes": 78,
+    "sha256": "fc75c1ac27af2a92f78b33d8e502c4380699f318277a7013510bcff778c438df"
+  },
+  {
+    "file": "eda_conclusions.txt",
+    "size_bytes": 381,
+    "sha256": "0a5423906c80007576246d90581468aa118c4407c315b49620a65dd067ef45a2"
+  },
+  {
+    "file": "engineered_feature_cancellation_rates.csv",
+    "size_bytes": 197,
+    "sha256": "b68981074dc3c6765ae513da6d2d35973be14788116fcdcb500846864bbcbc5a"
+  },
+  {
+    "file": "engineered_features_preview.csv",
+    "size_bytes": 120,
+    "sha256": "12f9d481233fe920e0cffcddccaf421bb82bc403644b4c1c65a93575534061ee"
+  },
+  {
+    "file": "engineered_features_summary.csv",
+    "size_bytes": 296,
+    "sha256": "1915a77f03befd18ff44ac7be417aa8b6735b933a4a467070006e7cc7c375665"
+  },
+  {
+    "file": "has_special_request_cancellation_rates.csv",
+    "size_bytes": 86,
+    "sha256": "1333183f83af82a9cf4e9695e05817e23521d9140f3cc9423d9ac1941a58b9c3"
+  },
+  {
+    "file": "hotel_bookings_feature_engineered.csv",
+    "size_bytes": 15409586,
+    "sha256": "9b011109fd25b803b33afa6125ebb00c81428e7df062ec1a6f5a93c3252077b6"
+  },
+  {
+    "file": "hotel_cancellation_contingency.csv",
+    "size_bytes": 57,
+    "sha256": "786633be875eb4e3cc15fb1b767d6220404f66ed1dddcf382bab252bed82225f"
+  },
+  {
+    "file": "hotel_cancellation_expected_counts.csv",
+    "size_bytes": 108,
+    "sha256": "0dd84bed28da347c78b4edfe2c443ed3ab031144cfb74973f03ada834048a987"
+  },
+  {
+    "file": "iqr_outlier_report.csv",
+    "size_bytes": 927,
+    "sha256": "046a6ff18e84c5efce82eff6d1efd7d8ca9ae3fe3643089eead2fd51ec3e455b"
+  },
+  {
+    "file": "is_family_booking_cancellation_rates.csv",
+    "size_bytes": 85,
+    "sha256": "446e2b5b2f674282e0ccee4494ca8c290f1569044c33a933e9377630f0b96f09"
+  },
+  {
+    "file": "missing_values_after.csv",
+    "size_bytes": 787,
+    "sha256": "0c6e81f1dc14384224d00cf35538ba263e152ea5b9bf267afdc2c6e46f0d0391"
+  },
+  {
+    "file": "missing_values_before.csv",
+    "size_bytes": 761,
+    "sha256": "cfb16a0fd6d293dbd733dc073ea7388d638bca7250f40b48d816824cae30e31d"
+  },
+  {
+    "file": "mutual_information_feature_ranking.csv",
+    "size_bytes": 1316,
+    "sha256": "130cca0312b7d474e396d6b2ea1e46bb4a4ad163df735d5a28399dfe94626dc6"
+  },
+  {
+    "file": "pca_explained_variance.csv",
+    "size_bytes": 1108,
+    "sha256": "223998e27d2e393be8ed9d7a168be2c17779756f76e359e2bd1ba2f00639b067"
+  },
+  {
+    "file": "run_summary.json",
+    "size_bytes": 724,
+    "sha256": "513cb00c3b4e68ab133659d1447d87278cb84f69e113a87e3188a6a7a5d82b8f"
+  },
+  {
+    "file": "statistical_tests.csv",
+    "size_bytes": 236,
+    "sha256": "d73c9f23fbfb743f25fa4041b7599e3eac262f507d03467e9694360689dfe6ad"
+  }
+]
