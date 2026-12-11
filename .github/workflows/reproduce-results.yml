@@ -2,9 +2,6 @@ name: Reproduce hotel booking project results
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/reproduce-results.yml'
 
 permissions:
   contents: write
