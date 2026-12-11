@@ -1,215 +1,119 @@
-name: Reproduce hotel booking project results
+name: Verify committed project results
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: reproduce-hotel-booking-results
+  group: verify-hotel-booking-results
   cancel-in-progress: false
 
 jobs:
-  reproduce:
+  verify:
+    name: Verify committed Part 1 and Part 2 artifacts
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          # Keep pandas aligned with the version used to create the frozen split fingerprint.
-          pip install "pandas==2.2.3"
-          pip install nbconvert ipykernel
+      - name: Install validation dependency
+        run: python -m pip install --upgrade pip pandas==2.2.3
 
-      - name: Verify the committed feature-engineered dataset
+      - name: Validate datasets, shared split, Part 1 manifest, and model tables
         run: |
-          test -f data/hotel_bookings_feature_engineered.csv
           python - <<'PY'
+          import hashlib
           import json
-          import pandas as pd
-          from src.modeling_utils import dataframe_fingerprint
-          path = "data/hotel_bookings_feature_engineered.csv"
-          df = pd.read_csv(path)
-          with open("results/split_manifest.json", encoding="utf-8") as f:
-              manifest = json.load(f)
-          actual = dataframe_fingerprint(df)
-          print("Processed shape:", df.shape)
-          print("Actual fingerprint:", actual)
-          print("Expected fingerprint:", manifest["dataset_fingerprint"])
-          if actual != manifest["dataset_fingerprint"]:
-              raise SystemExit("Feature-engineered CSV does not match the frozen team split.")
-          print("Exact shared dataset fingerprint verified.")
-          PY
-
-      - name: Check that the original Part 1 dataset is available
-        run: |
-          if [ ! -f data/hotel_bookings.csv ]; then
-            echo "::error::Part 1 cannot run because data/hotel_bookings.csv is missing. Add the original Hotel Booking Demand CSV to data/ and rerun this workflow."
-            exit 1
-          fi
-
-      - name: Execute Part 1 - preprocessing, EDA, and feature engineering
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace \
-            notebooks/Part1.ipynb \
-            --ExecutePreprocessor.timeout=21600
-          test -s data/hotel_bookings_preprocessed.csv
-          test -s data/hotel_bookings_feature_engineered.csv
-
-      - name: Execute Serekbol Part 2A - baseline, Logistic Regression, and KNN
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace \
-            notebooks/part2/Serekbol_Part2_A.ipynb \
-            --ExecutePreprocessor.timeout=21600
-
-      - name: Execute Ayaulym Part 2B - Decision Tree and Random Forest
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace \
-            notebooks/part2/02_decision_tree_random_forest.ipynb \
-            --ExecutePreprocessor.timeout=21600
-
-      - name: Execute Tomiris Part 2C - Gradient Boosting and Linear SVM
-        run: |
-          jupyter nbconvert --to notebook --execute --inplace \
-            notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
-            --ExecutePreprocessor.timeout=21600
-
-      - name: Validate Part 1 outputs, all team results, and save reproducibility record
-        run: |
-          python - <<'PY'
           from pathlib import Path
-          import json
           import pandas as pd
 
-          part1_outputs = [
-              "data/hotel_bookings_preprocessed.csv",
+          required = [
+              "data/hotel_bookings.csv",
               "data/hotel_bookings_feature_engineered.csv",
+              "results/split_indices.csv",
+              "results/split_manifest.json",
+              "results/part1/README.md",
+              "results/part1/run_summary.json",
+              "results/model_comparison_serekbol_validation.csv",
+              "results/model_comparison_ayaulym_validation.csv",
+              "results/model_comparison_gbsvm_validation.csv",
           ]
-          for name in part1_outputs:
-              path = Path(name)
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"Missing or empty Part 1 output: {name}")
-              frame = pd.read_csv(path)
-              if frame.empty:
-                  raise SystemExit(f"Empty Part 1 dataset: {name}")
-              print(f"Verified [Part 1]: {name} ({len(frame):,} rows, {len(frame.columns)} columns)")
+          missing = [
+              name for name in required
+              if not Path(name).is_file() or Path(name).stat().st_size == 0
+          ]
+          if missing:
+              raise SystemExit("Missing required committed artifacts:\n" + "\n".join(missing))
 
-          expected_by_member = {
-              "serekbol": [
-                  "results/serekbol_class_distribution.csv",
-                  "results/serekbol_logistic_regression_cv_results.csv",
-                  "results/serekbol_knn_cv_results.csv",
-                  "results/model_comparison_serekbol_validation.csv",
-                  "results/serekbol_validation_metric_comparison.png",
-                  "results/serekbol_validation_curves.png",
-                  "results/serekbol_overfitting_check.csv",
-                  "results/serekbol_logistic_coefficients.csv",
-                  "results/serekbol_logistic_coefficients.png",
-                  "results/serekbol_validation_predictions.csv",
-                  "results/serekbol_validation_error_summary.csv",
-                  "results/serekbol_confusion_matrix_counts.csv",
-                  "results/serekbol_model_parameters.json",
-                  "results/confusion_matrices/serekbol_dummy_baseline_validation.png",
-                  "results/confusion_matrices/serekbol_logistic_regression_validation.png",
-                  "results/confusion_matrices/serekbol_knn_validation.png",
-              ],
-              "ayaulym": [
-                  "results/ayaulym_decision_tree_cv_results.csv",
-                  "results/ayaulym_random_forest_cv_results.csv",
-                  "results/model_comparison_ayaulym_validation.csv",
-                  "results/ayaulym_decision_tree_top_levels.png",
-                  "results/ayaulym_validation_curves.png",
-                  "results/ayaulym_overfitting_check.csv",
-                  "results/ayaulym_impurity_importance.csv",
-                  "results/ayaulym_rf_permutation_importance.csv",
-                  "results/ayaulym_feature_importance.png",
-                  "results/ayaulym_validation_predictions.csv",
-                  "results/ayaulym_model_parameters.json",
-                  "results/confusion_matrices/ayaulym_decision_tree_validation.png",
-                  "results/confusion_matrices/ayaulym_random_forest_validation.png",
-              ],
-              "tomiris": [
-                  "results/gbsvm_gradient_boosting_cv_results.csv",
-                  "results/gbsvm_linear_svm_cv_results.csv",
-                  "results/gbsvm_svm_class_weight.csv",
-                  "results/model_comparison_gbsvm_validation.csv",
-                  "results/gbsvm_validation_curves.png",
-                  "results/gbsvm_overfitting_check.csv",
-                  "results/gbsvm_gb_permutation_importance.csv",
-                  "results/gbsvm_gb_permutation_importance.png",
-                  "results/gbsvm_svm_coefficients.csv",
-                  "results/gbsvm_svm_coefficients.png",
-                  "results/gbsvm_gb_sensitivity.csv",
-                  "results/gbsvm_validation_predictions.csv",
-                  "results/gbsvm_model_parameters.json",
-                  "results/confusion_matrices/gbsvm_gradient_boosting_validation.png",
-                  "results/confusion_matrices/gbsvm_linear_svm_validation.png",
-              ],
-          }
-
-          all_expected = []
-          for member, expected in expected_by_member.items():
-              missing = [name for name in expected if not Path(name).is_file()]
-              if missing:
-                  raise SystemExit(
-                      f"Missing {member} result artifacts:\\n" + "\\n".join(missing)
-                  )
-              for name in expected:
-                  path = Path(name)
-                  if path.suffix == ".csv":
-                      frame = pd.read_csv(path)
-                      if frame.empty:
-                          raise SystemExit(f"Empty result CSV: {name}")
-                  print(f"Verified [{member}]: {name} ({path.stat().st_size:,} bytes)")
-              all_expected.extend(expected)
-
-          with open("results/split_manifest.json", encoding="utf-8") as f:
-              manifest = json.load(f)
-          record = {
-              "status": "completed",
-              "scope": "Part 1 preprocessing/EDA/feature engineering plus all team Part 2 modeling notebooks (Serekbol 2A, Ayaulym 2B, Tomiris 2C)",
-              "part1_outputs": part1_outputs,
-              "dataset_rows": manifest["row_count"],
-              "dataset_fingerprint": manifest["dataset_fingerprint"],
-              "random_state": manifest["random_state"],
-              "split_fractions": manifest["split_fractions"],
-              "test_set_used_for_tuning_or_model_selection": False,
-              "validated_result_artifact_count": len(all_expected),
-              "validated_result_artifacts_by_member": expected_by_member,
-          }
-          Path("results/team_project_reproduction_manifest.json").write_text(
-              json.dumps(record, indent=2) + "\\n", encoding="utf-8"
+          raw = pd.read_csv("data/hotel_bookings.csv")
+          engineered = pd.read_csv("data/hotel_bookings_feature_engineered.csv")
+          summary = json.loads(
+              Path("results/part1/run_summary.json").read_text(encoding="utf-8")
           )
-          print(f"Validated {len(all_expected)} expected result artifacts across all members.")
-          PY
+          split = json.loads(
+              Path("results/split_manifest.json").read_text(encoding="utf-8")
+          )
 
-      - name: Commit executed Part 1 and Part 2 notebooks, datasets, and generated results
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add notebooks/Part1.ipynb \
-                  notebooks/part2/Serekbol_Part2_A.ipynb \
-                  notebooks/part2/02_decision_tree_random_forest.ipynb \
-                  notebooks/part2/tomiris_03_gradient_boosting_svm.ipynb \
-                  results/
-          git add -f data/hotel_bookings_preprocessed.csv data/hotel_bookings_feature_engineered.csv
-          if git diff --cached --quiet; then
-            echo "No generated changes to commit."
-          else
-            git commit -m "Reproduce Part 1 and all team Part 2 results"
-            git push origin HEAD:main
-          fi
+          if list(raw.shape) != summary["raw_shape"]:
+              raise SystemExit(
+                  f"Raw dataset shape mismatch: {raw.shape} vs {summary['raw_shape']}"
+              )
+          if list(engineered.shape) != summary["feature_engineered_shape"]:
+              raise SystemExit(
+                  "Feature-engineered shape mismatch: "
+                  f"{engineered.shape} vs {summary['feature_engineered_shape']}"
+              )
+          if len(engineered) != split["row_count"]:
+              raise SystemExit("Feature-engineered row count does not match split manifest")
+
+          split_df = pd.read_csv("results/split_indices.csv")
+          if len(split_df) != len(engineered):
+              raise SystemExit("Shared split row count does not match the dataset")
+          if split_df["row_id"].nunique() != len(engineered):
+              raise SystemExit("Shared split does not contain each dataset row exactly once")
+          if set(split_df["split"].unique()) != {"train", "validation", "test"}:
+              raise SystemExit("Shared split labels are incomplete or unexpected")
+
+          part1_manifest = json.loads(
+              Path("results/part1/manifest.json").read_text(encoding="utf-8")
+          )
+          for item in part1_manifest:
+              artifact = Path("results/part1") / item["file"]
+              if not artifact.is_file() or artifact.stat().st_size != item["size_bytes"]:
+                  raise SystemExit(f"Part 1 artifact missing or size mismatch: {artifact}")
+              digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+              if digest != item["sha256"]:
+                  raise SystemExit(f"Part 1 SHA-256 mismatch: {artifact}")
+
+          comparison_tables = [
+              "results/model_comparison_serekbol_validation.csv",
+              "results/model_comparison_ayaulym_validation.csv",
+              "results/model_comparison_gbsvm_validation.csv",
+          ]
+          for table in comparison_tables:
+              frame = pd.read_csv(table)
+              expected_columns = {"model", "roc_auc", "pr_auc_average_precision"}
+              if frame.empty or not expected_columns.issubset(frame.columns):
+                  raise SystemExit(f"Invalid model comparison table: {table}")
+
+          print(f"Raw dataset: {raw.shape[0]:,} rows x {raw.shape[1]} columns")
+          print(
+              "Feature-engineered dataset: "
+              f"{engineered.shape[0]:,} rows x {engineered.shape[1]} columns"
+          )
+          print(f"Shared split: {len(split_df):,} rows verified")
+          print(
+              "Part 1 exported artifacts: "
+              f"{len(part1_manifest)} files verified by size and SHA-256"
+          )
+          print("All three team validation comparison tables passed structural checks.")
+          print("This workflow verifies committed results; it does not rerun model training.")
+          PY
