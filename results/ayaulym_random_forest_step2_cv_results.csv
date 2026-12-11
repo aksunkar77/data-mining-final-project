@@ -1,0 +1,2 @@
+params,train_ap,cv_ap,cv_std,gap
+"{'class_weight': 'balanced', 'max_depth': None, 'min_samples_leaf': 2}",0.9545100796536902,0.7659602637694679,0.00679943240003533,0.18854981588422226

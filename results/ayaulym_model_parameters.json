@@ -1,0 +1,43 @@
+{
+  "contributor": "Bolegenova Ayaulym",
+  "random_state": 42,
+  "cv_folds": 3,
+  "tuning_metric": "average_precision",
+  "test_partition_used": false,
+  "excluded_columns": [
+    "reservation_status",
+    "reservation_status_date",
+    "agent",
+    "company"
+  ],
+  "decision_tree_best_parameters": {
+    "class_weight": "balanced",
+    "max_depth": 16,
+    "min_samples_leaf": 50
+  },
+  "random_forest_best_parameters": {
+    "n_estimators": 150,
+    "max_depth": null,
+    "min_samples_leaf": 2
+  },
+  "validation_metrics": [
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.7703279938977879,
+      "precision": 0.5558485590506687,
+      "recall": 0.8188124306326304,
+      "f1_score": 0.66217883989678,
+      "roc_auc": 0.869124293366442,
+      "pr_auc_average_precision": 0.7162349259514602
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.8344012204424104,
+      "precision": 0.7767477790652761,
+      "recall": 0.5579911209766926,
+      "f1_score": 0.6494429194251574,
+      "roc_auc": 0.8965077083157713,
+      "pr_auc_average_precision": 0.7763075531741077
+    }
+  ]
+}
